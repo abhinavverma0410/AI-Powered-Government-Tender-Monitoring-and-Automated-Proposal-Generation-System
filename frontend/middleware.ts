@@ -24,7 +24,7 @@ export default clerkMiddleware(async (auth, req) => {
 
   // 3. If trying to access an admin-only route, check role
   if (isAdminRoute(req)) {
-    const role = (sessionClaims?.publicMetadata as { role?: string })?.role;
+    const role = (sessionClaims?.metadata as { role?: string })?.role;
 
     if (role !== "admin") {
       // Non-admins get redirected to home page silently
