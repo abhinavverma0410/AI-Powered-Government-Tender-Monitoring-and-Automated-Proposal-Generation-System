@@ -1,0 +1,44 @@
+name: rfp_india
+version: "3.9"
+
+services:
+
+  db:
+    image: postgres:18
+    container_name: rfp_automation_pipeline_postgres_india
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: rfp_database_india
+    ports:
+      - "5434:5432" # Host port 5434 prevents port clashes with your Canadian DB
+    volumes:
+      - postgres_data_india:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rfp_database_india"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  backend:
+    build: .
+    container_name: rfp_automation_pipeline_backend_india
+    restart: always
+    ports:
+      - "8001:8000" # Host port 8001 lets you run both backends simultaneously
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  postgres_data_india: # Unique volume name ensures local physical data isolation
